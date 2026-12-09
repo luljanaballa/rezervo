@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezervo – nga mesazhi në rezervim</title>
+<meta name="description" content="Rezervo turns guests' WhatsApp messages into bookings for small guesthouses and holiday rentals: it reads the dates and guests, checks the calendar and writes the reply in the guest's language.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="32" height="32">
+    <div>
+      <strong>Rezervo</strong>
+      <span data-i18n="tagline">nga mesazhi në rezervim</span>
+    </div>
+  </div>
+  <button id="lang-toggle" class="ghost small" type="button" aria-label="Language">EN</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="inbox" aria-selected="true" data-i18n="tab.inbox">Mesazhe</button>
+  <button role="tab" data-tab="calendar" aria-selected="false" data-i18n="tab.calendar">Kalendari</button>
+  <button role="tab" data-tab="bookings" aria-selected="false" data-i18n="tab.bookings">Rezervimet</button>
+  <button role="tab" data-tab="rooms" aria-selected="false" data-i18n="tab.rooms">Dhomat</button>
+</nav>
+
+<main>
+  <!-- Inbox -->
+  <section id="tab-inbox" class="tab-panel">
+    <div class="card">
+      <label for="message" class="label" data-i18n="inbox.label">Ngjit mesazhin e klientit</label>
+      <textarea id="message" rows="4" data-i18n-placeholder="inbox.placeholder" placeholder="p.sh. Përshëndetje, a keni dhomë për 2 persona nga 12 deri më 15 korrik?"></textarea>
+      <div class="examples">
+        <span class="muted small" data-i18n="inbox.examples">Shembuj:</span>
+        <div id="examples" class="chips"></div>
+      </div>
+      <button id="read" class="primary block" type="button" data-i18n="inbox.read">Lexo mesazhin</button>
+    </div>
+
+    <div id="result" class="card" hidden>
+      <div class="result-head">
+        <h2 data-i18n="result.title">Kërkesa</h2>
+        <span id="status" class="badge"></span>
+      </div>
+      <div class="fields">
+        <label><span data-i18n="field.checkin">Mbërritja</span><input type="date" id="f-start"></label>
+        <label><span data-i18n="field.checkout">Largimi</span><input type="date" id="f-end"></label>
+        <label><span data-i18n="field.guests">Persona</span><input type="number" id="f-guests" min="1" max="30"></label>
+        <label><span data-i18n="field.lang">Gjuha</span>
+          <select id="f-lang">
+            <option value="sq">Shqip</option>
+            <option value="en">English</option>
+            <option value="it">Italiano</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </label>
+      </div>
+      <p id="summary" class="summary"></p>
+
+      <label for="reply" class="label" data-i18n="result.reply">Përgjigja për klientin</label>
+      <textarea id="reply" rows="7"></textarea>
+      <div class="row">
+        <button id="copy" class="ghost" type="button" data-i18n="result.copy">Kopjo</button>
+        <a id="whatsapp" class="ghost button" target="_blank" rel="noopener" data-i18n="result.whatsapp">Hap në WhatsApp</a>
+      </div>
+
+      <form id="save-form" class="save" hidden>
+        <h3 data-i18n="save.title">Ruaje rezervimin</h3>
+        <div class="fields">
+          <label><span data-i18n="save.room">Dhoma</span><select id="s-room"></select></label>
+          <label><span data-i18n="save.guest">Emri i klientit</span><input id="s-name" autocomplete="off"></label>
+          <label><span data-i18n="save.phone">Telefoni</span><input id="s-phone" type="tel" autocomplete="off"></label>
+          <label><span data-i18n="save.source">Burimi</span>
+            <select id="s-source">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="instagram">Instagram</option>
+              <option value="phone" data-i18n="source.phone">Telefon</option>
+              <option value="email">E-mail</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary block" type="submit" data-i18n="save.button">Ruaj dhe blloko datat</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section id="tab-calendar" class="tab-panel" hidden>
+    <div class="card">
+      <div class="cal-head">
+        <button id="prev-month" class="ghost small" type="button" aria-label="Previous month">‹</button>
+        <h2 id="month-title"></h2>
+        <button id="next-month" class="ghost small" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-scroll"><table id="calendar" class="cal"></table></div>
+      <div class="legend">
+        <span><i class="dot whatsapp"></i>WhatsApp / direkt</span>
+        <span><i class="dot booking"></i>Booking.com</span>
+        <span><i class="dot airbnb"></i>Airbnb</span>
+        <span><i class="dot other"></i><span data-i18n="legend.other">Tjetër</span></span>
+      </div>
+      <p id="cal-detail" class="muted small"></p>
+    </div>
+  </section>
+
+  <!-- Bookings -->
+  <section id="tab-bookings" class="tab-panel" hidden>
+    <div class="card">
+      <h2 data-i18n="bookings.title">Rezervimet e ardhshme</h2>
+      <ul id="booking-list" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- Rooms & sync -->
+  <section id="tab-rooms" class="tab-panel" hidden>
+    <div class="card">
+      <h2 data-i18n="rooms.title">Dhomat dhe çmimet</h2>
+      <div id="room-list"></div>
+      <button id="add-room" class="ghost block" type="button" data-i18n="rooms.add">+ Shto dhomë</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="sync.title">Sinkronizimi me Booking.com dhe Airbnb</h2>
+      <p class="muted small" data-i18n="sync.help">Shkarko skedarin e kalendarit (.ics) nga Booking.com ose Airbnb dhe ngarkoje këtu, që datat e zëna atje të shfaqen në Rezervo. Pastaj shkarko .ics e Rezervo-s dhe importoje atje, që të bllokohen datat e rezervuara në WhatsApp.</p>
+      <div class="fields">
+        <label><span data-i18n="save.room">Dhoma</span><select id="ics-room"></select></label>
+        <label><span data-i18n="sync.source">Nga</span>
+          <select id="ics-source">
+            <option value="booking">Booking.com</option>
+            <option value="airbnb">Airbnb</option>
+            <option value="other" data-i18n="legend.other">Tjetër</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="ghost button file"><span data-i18n="sync.import">Ngarko .ics</span><input id="ics-file" type="file" accept=".ics,text/calendar" hidden></label>
+        <button id="ics-export" class="ghost" type="button" data-i18n="sync.export">Shkarko .ics e Rezervo-s</button>
+      </div>
+      <p id="ics-status" class="muted small" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="settings.title">Cilësimet</h2>
+      <div class="fields">
+        <label><span data-i18n="settings.currency">Monedha</span>
+          <select id="currency">
+            <option value="€">€ Euro</option>
+            <option value="ALL">ALL Lek</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button id="reset-demo" class="ghost" type="button" data-i18n="settings.demo">Rikthe të dhënat demo</button>
+        <button id="clear-all" class="danger" type="button" data-i18n="settings.clear">Fshi të gjitha</button>
+      </div>
+      <p class="muted small" data-i18n="settings.privacy">Të dhënat ruhen vetëm në këtë shfletues. Asgjë nuk dërgohet në internet.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<footer class="foot">
+  <span data-i18n="footer">Projekt nga Luljana Balla ·</span>
+  <a href="https://github.com/luljanaballa/rezervo">GitHub</a>
+</footer>
+
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "rezervo",
+  "version": "1.0.0",
+  "description": "Turns guests' WhatsApp messages into bookings for small guesthouses and holiday rentals",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "npx --yes serve docs"
+  },
+  "author": "Luljana Balla",
+  "license": "MIT"
+}
